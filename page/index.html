@@ -68,6 +68,13 @@
   .qtext { font-weight: 600; font-size: 16px; margin: 0; text-wrap: balance; }
   .detail { color: var(--muted); margin: 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 
+  .del {
+    margin-left: auto; font: 500 13px var(--font-body); background: none; border: 0; border-radius: 6px;
+    color: var(--muted); cursor: pointer; padding: 6px 8px; margin-block: -6px; margin-right: -8px;
+  }
+  .del:hover { color: var(--warn); }
+  .del:disabled { opacity: 0.5; cursor: default; }
+
   .options { display: flex; flex-wrap: wrap; gap: 8px; }
   .opt {
     font: 500 14px var(--font-body); border-radius: 8px; padding: 8px 14px; cursor: pointer;
@@ -199,7 +206,10 @@
   function questionCard(q) {
     const busy = sending.has(q.id);
     const card = el("article", { class: "q", "aria-label": q.text });
-    card.append(meta(q), el("p", { class: "qtext", text: q.text }));
+    const head = meta(q);
+    head.append(el("button", { class: "del", type: "button", disabled: busy, "aria-label": `Delete question ${q.label || q.id} without answering`,
+      onclick: () => closeItem(q, "Deleted"), text: "Delete" }));
+    card.append(head, el("p", { class: "qtext", text: q.text }));
     if (q.detail) card.append(el("p", { class: "detail", text: q.detail }));
     if (Array.isArray(q.options) && q.options.length) {
       const row = el("div", { class: "options" });
@@ -222,7 +232,7 @@
     const body = el("div", { class: "body" }, el("label", { for: id, text: t.text }));
     if (t.detail) body.append(el("p", { class: "detail", text: t.detail }));
     body.append(meta(t));
-    return el("li", { class: "todo" }, el("input", { id, type: "checkbox", onchange: () => closeTodo(t) }), body);
+    return el("li", { class: "todo" }, el("input", { id, type: "checkbox", onchange: () => closeItem(t, "Done") }), body);
   }
 
   function notice(text, warn) {
@@ -230,10 +240,10 @@
   }
 
   let undoTimer = null;
-  function offerUndo(it) {
+  function offerUndo(it, verb) {
     const bar = $("undobar");
     clearTimeout(undoTimer);
-    bar.replaceChildren(el("span", { text: `Done: ${it.text}` }),
+    bar.replaceChildren(el("span", { text: `${verb}: ${it.text}` }),
       el("button", { class: "undo", type: "button", text: "Undo", onclick: () => { bar.hidden = true; restore(it); } }));
     bar.hidden = false;
     undoTimer = setTimeout(() => { bar.hidden = true; }, 10000);
@@ -241,9 +251,9 @@
 
   // A closed item leaves the list for good: nothing done is kept (it would only cost every
   // session that reads the list). Undo puts the same item back.
-  async function closeTodo(it) {
+  async function closeItem(it, verb) {
     if (!db) return;
-    offerUndo(it);
+    offerUndo(it, verb);
     try { await db.collection("items").doc(it.id).delete(); }
     catch (e) { notice("Could not save that change. Check your connection and try again.", true); }
   }

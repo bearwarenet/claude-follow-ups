@@ -47,6 +47,7 @@ This skill is the one copy of the rule. Projects only point to it. Change it her
 - Matt's rule (2026-11-22): nothing closed stays on the page. It only costs every session that reads it.
 - Delete an item (`ArtifactData`, `delete`, with its `version`) when it is closed: a question you no longer need, an answer you acted on, a to-do you did yourself, or a to-do whose work is done (a pull request Matt merged).
 - Matt's tick deletes a to-do on the page (with Undo).
+- Matt can delete a question on the page without answering it (with Undo). When a question you added is gone and no answer came, he dropped it: do not add it again, and do not act on your pick.
 - Never touch another project's items.
 
 ## Never on the page
